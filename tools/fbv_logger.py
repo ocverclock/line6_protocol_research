@@ -68,6 +68,13 @@ class SerialChunk:
     monotonic_time: float
 
 
+@dataclass
+class ActionMarker:
+    action: str
+    notes: str
+    monotonic_time: float
+
+
 def safe_name(text: str) -> str:
     text = re.sub(r"[^A-Za-z0-9_.-]+", "_", text.strip())
     return text.strip("_") or "channel"
@@ -266,6 +273,71 @@ def reader_thread(
         stop_event.set()
 
 
+
+def parse_alias(text: str) -> tuple[str, str]:
+    if "=" not in text:
+        raise ValueError(
+            "alias must be SHORT=ACTION, example lp=LEFT_PRESS"
+        )
+
+    short, action = text.split("=", 1)
+    short = short.strip()
+    action = action.strip()
+
+    if not short or not action:
+        raise ValueError(
+            "alias must contain non-empty SHORT and ACTION"
+        )
+
+    return short, action
+
+
+def marker_input_thread(
+    out_queue: queue.Queue,
+    stop_event: threading.Event,
+    aliases: dict[str, str],
+):
+    """
+    Read line-based operator markers from stdin.
+
+    Line input is intentionally used instead of raw keyboard hooks so the
+    logger stays dependency-free and works over SSH.
+    """
+    while not stop_event.is_set():
+        try:
+            line = sys.stdin.readline()
+        except Exception:
+            return
+
+        if line == "":
+            return
+
+        text = line.strip()
+        if not text:
+            continue
+
+        if text.lower() in {"q", "quit", "stop"}:
+            out_queue.put(("STOP_MARKER_INPUT",))
+            return
+
+        if " " in text:
+            token, notes = text.split(" ", 1)
+            notes = notes.strip()
+        else:
+            token = text
+            notes = ""
+
+        action = aliases.get(token, token)
+
+        out_queue.put(
+            ActionMarker(
+                action=action,
+                notes=notes,
+                monotonic_time=time.monotonic(),
+            )
+        )
+
+
 def make_output_dir(requested: Optional[str]) -> Path:
     if requested:
         path = Path(requested)
@@ -328,8 +400,18 @@ def run_capture(args) -> int:
         print("Channel names must be unique.", file=sys.stderr)
         return 2
 
+    aliases: dict[str, str] = {}
+    for raw_alias in args.alias:
+        try:
+            short, action = parse_alias(raw_alias)
+        except ValueError as exc:
+            print(f"Invalid --alias {raw_alias!r}: {exc}", file=sys.stderr)
+            return 2
+        aliases[short] = action
+
     output_dir = make_output_dir(args.output_dir)
     csv_path = output_dir / "capture.csv"
+    markers_path = output_dir / "markers.csv"
 
     serial_handles = {}
     raw_files = {}
@@ -338,6 +420,8 @@ def run_capture(args) -> int:
     print("Line 6 passive live logger")
     print(f"Output directory : {output_dir}")
     print(f"CSV              : {csv_path}")
+    if args.mark:
+        print(f"Markers          : {markers_path}")
     print()
     print("Software transmit path: DISABLED (no Serial.write calls).")
     print(
@@ -409,6 +493,32 @@ def run_capture(args) -> int:
         t.start()
         threads.append(t)
 
+    if args.mark:
+        marker_thread = threading.Thread(
+            target=marker_input_thread,
+            args=(q, stop_event, aliases),
+            daemon=True,
+            name="marker-input",
+        )
+        marker_thread.start()
+        threads.append(marker_thread)
+
+        print("Marker input enabled.")
+        if aliases:
+            print(
+                "Aliases: "
+                + ", ".join(
+                    f"{short}={action}"
+                    for short, action in sorted(aliases.items())
+                )
+            )
+        print(
+            "Type an action label + Enter. "
+            "Optional notes follow after a space."
+        )
+        print("Type q + Enter to stop capture.")
+        print()
+
     start_mono = time.monotonic()
     frame_count = 0
     byte_counts = {spec.name: 0 for spec in specs}
@@ -418,7 +528,11 @@ def run_capture(args) -> int:
             "w",
             encoding="utf-8",
             newline="",
-        ) as csv_fh:
+        ) as csv_fh, markers_path.open(
+            "w",
+            encoding="utf-8",
+            newline="",
+        ) as markers_fh:
             writer = csv.DictWriter(
                 csv_fh,
                 fieldnames=[
@@ -434,6 +548,17 @@ def run_capture(args) -> int:
             )
             writer.writeheader()
             csv_fh.flush()
+
+            marker_writer = csv.DictWriter(
+                markers_fh,
+                fieldnames=[
+                    "timestamp",
+                    "action",
+                    "notes",
+                ],
+            )
+            marker_writer.writeheader()
+            markers_fh.flush()
 
             while not stop_event.is_set():
                 if args.duration is not None:
@@ -459,6 +584,36 @@ def run_capture(args) -> int:
                         file=sys.stderr,
                     )
                     break
+
+                if (
+                    isinstance(item, tuple)
+                    and item
+                    and item[0] == "STOP_MARKER_INPUT"
+                ):
+                    break
+
+                if isinstance(item, ActionMarker):
+                    elapsed = item.monotonic_time - start_mono
+                    marker_writer.writerow(
+                        {
+                            "timestamp": f"{elapsed:.6f}",
+                            "action": item.action,
+                            "notes": item.notes,
+                        }
+                    )
+                    markers_fh.flush()
+
+                    print(
+                        f"{elapsed:10.6f}  MARKER        "
+                        f"{item.action}"
+                        + (
+                            f"  ({item.notes})"
+                            if item.notes
+                            else ""
+                        ),
+                        flush=True,
+                    )
+                    continue
 
                 assert isinstance(item, SerialChunk)
 
@@ -569,6 +724,8 @@ def run_capture(args) -> int:
 
     print()
     print(f"CSV saved in     : {csv_path}")
+    if args.mark:
+        print(f"Markers saved in : {markers_path}")
     print(
         "Raw .bin files preserve every received byte, "
         "independently of frame parsing."
@@ -627,6 +784,25 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--quiet",
         action="store_true",
         help="Do not print individual frames; still save them.",
+    )
+
+    p.add_argument(
+        "--mark",
+        action="store_true",
+        help=(
+            "Enable line-based action markers from stdin during capture."
+        ),
+    )
+
+    p.add_argument(
+        "--alias",
+        action="append",
+        default=[],
+        metavar="SHORT=ACTION",
+        help=(
+            "Marker shorthand; repeat as needed, "
+            "e.g. --alias lp=LEFT_PRESS."
+        ),
     )
 
     p.add_argument(

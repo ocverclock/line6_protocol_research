@@ -116,5 +116,18 @@ class TestHelpers(unittest.TestCase):
         )
 
 
+class TestMarkerAliases(unittest.TestCase):
+    def test_parse_alias(self):
+        short, action = fbv_logger.parse_alias(
+            "lp=LEFT_PRESS"
+        )
+        self.assertEqual(short, "lp")
+        self.assertEqual(action, "LEFT_PRESS")
+
+    def test_invalid_alias(self):
+        with self.assertRaises(ValueError):
+            fbv_logger.parse_alias("LEFT_PRESS")
+
+
 if __name__ == "__main__":
     unittest.main()

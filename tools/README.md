@@ -171,6 +171,48 @@ Options:
 Both text captures and the repository CSV format are supported.
 
 
+
+## `fbv_annotate.py`
+
+Associates operator action markers with captured frames.
+
+During live capture, enable markers:
+
+```bash
+python3 tools/fbv_logger.py \
+  --channel "UART:/dev/ttyUSB0:31250" \
+  --mark --quiet \
+  --alias lp=LEFT_PRESS \
+  --alias lr=LEFT_RELEASE
+```
+
+Then type marker labels or aliases followed by Enter.
+
+The logger writes:
+
+```text
+capture.csv
+markers.csv
+```
+
+After capture:
+
+```bash
+python3 tools/fbv_annotate.py \
+  capture.csv markers.csv
+```
+
+This generates:
+
+```text
+capture_annotated.csv
+```
+
+The annotated file can be fed directly to `fbv_analyze.py`.
+
+See [Action markers and annotation](../docs/ANNOTATION.md).
+
+
 ## `fbv_analyze.py`
 
 Structure-discovery tool for unknown captures.
