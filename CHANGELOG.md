@@ -1,0 +1,64 @@
+# Changelog
+
+## v0.6
+
+- Added manufacturer-based P87LPC760 electrical analysis.
+- Documented direct MCU test points: pin 8 RxD, pin 9 TxD, pin 3 VSS, pin 11 VDD.
+- Added conditional 31,250-baud derivation from the nominal 6 MHz internal RC oscillator.
+- Added exact 31,250 vs 32,150 bit-time comparison.
+- Added a complete FBV2 measurement procedure.
+- Added `tools/p87lpc760_baud.py`.
+- Changed recommended FBV2 workflow: capture MCU-side UART before attempting to decode the RJ45 electrical layer.
+- Kept all FBV2-specific conclusions conditional until the reported MCU is verified on real hardware.
+
+## v0.5
+
+- Corrected a major naming mistake: `wrbi/FBV2MIDI` means FBV-to-MIDI and targets the FBV Longboard, not the two-button FBV2.
+- Removed Longboard heartbeat/32150 claims from FBV2.
+- Marked FBV2 baud and raw protocol as unknown.
+- Added FBV2 hardware teardown cross-report: P87LPC760BN + SN74HC14N.
+- Added manufacturer component references from NXP and Texas Instruments.
+- Added `ELECTRICAL_FAMILIES.md`.
+- Explicitly warned against assuming FBV2 uses the Express MkII full-duplex RS-485 electrical layer.
+- Recorded that no publicly indexed raw FBV2 button capture was recovered in this research pass.
+- Defined the minimal FBV2 measurement/capture experiment.
+
+## v0.4
+
+- Added pedal-side emulation state-machine research.
+- Added legacy/Longboard heartbeat sequence.
+- Added FBV3 candidate pedal-side startup sequence.
+- Elevated board-type identification to highest-priority unknown.
+- Added dedicated FBV2 research page.
+- Identified FBV2 as an active MCU-based controller, not a passive switch box.
+- Added the key hypothesis that host interpretation may depend on pedal identity.
+- Corrected baud documentation: 32,150 is independently used by both FBV3Bridge and wrbi/FBV2MIDI.
+- Defined the first safe replay experiment.
+
+## v0.3
+
+- Added exact FBV3 physical button ID map from `FBV_MIDI`.
+- Cross-confirmed most FBV3 LED IDs with `FBV3Bridge` Max patch.
+- Confirmed FBV3 Function physical ID `0x01`.
+- Added host-specific looper mapping instead of a false universal looper command.
+- Documented Spider V, Spider IV, Firehawk 1500, POD HD and Spider Jam behavior.
+- Identified true Program +/- as a state-tracking problem on bank+A-D hosts.
+- Refined the minimal custom-pedal development path.
+
+## v0.2
+
+- Cross-checked core framing across multiple projects.
+- Added 31,250 vs 32,150 baud conflict.
+- Added startup/handshake documentation.
+- Added command cross-reference.
+- Added display/tuner documentation.
+- Added project matrix.
+- Added explicit custom minimal-pedal research path.
+- Marked `0x80` semantics as conflicting.
+- Marked hardware ID `0x31` naming as device/model dependent.
+- Added evidence level `XSC` and `INF`.
+
+## v0.1
+
+- Initial repository structure.
+- Initial hardware, protocol, commands, compatibility and source pages.
