@@ -2,6 +2,39 @@
 
 Utilities for passive capture analysis and later controlled protocol experiments.
 
+
+## `fbv_logger.py`
+
+Live receive-only serial acquisition tool.
+
+It supports one or more simultaneous serial inputs, preserves raw bytes in
+`.bin` files, writes complete frames to the repository CSV format and can
+decode known commands live.
+
+Install on Debian/Raspberry Pi OS:
+
+```bash
+sudo apt install python3-serial
+```
+
+List interfaces:
+
+```bash
+python3 tools/fbv_logger.py --list-ports
+```
+
+Two receive-only directions:
+
+```bash
+python3 tools/fbv_logger.py \
+  --channel "FBV->HOST:/dev/ttyUSB0:31250" \
+  --channel "HOST->FBV:/dev/ttyUSB1:31250" \
+  --decode --profile fbv3
+```
+
+See [Live passive capture](../docs/LIVE_CAPTURE.md).
+
+
 ## `fbv_decode.py`
 
 Passive decoder for already-captured Line 6 FBV hexadecimal traffic.
@@ -198,7 +231,6 @@ python3 tools/p87lpc760_baud.py
 
 Next candidates:
 
-- passive serial/RS-485 logger;
 - capture diff tool for "press one switch and compare";
 - host emulator;
 - pedal emulator;
