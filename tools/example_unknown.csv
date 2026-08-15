@@ -1,0 +1,16 @@
+timestamp,direction,action,hex,command,id,value,notes
+0.000,FBV->HOST,left release,F0 03 A1 10 00,,,artificial unknown example
+0.100,FBV->HOST,left press,F0 03 A1 10 01,,,
+0.220,FBV->HOST,left release,F0 03 A1 10 00,,,
+0.400,FBV->HOST,right release,F0 03 A1 20 00,,,
+0.510,FBV->HOST,right press,F0 03 A1 20 01,,,
+0.620,FBV->HOST,right release,F0 03 A1 20 00,,,
+1.000,FBV->HOST,pedal move,F0 03 A2 00 00,,,
+1.050,FBV->HOST,pedal move,F0 03 A2 00 10,,,
+1.100,FBV->HOST,pedal move,F0 03 A2 00 20,,,
+1.150,FBV->HOST,pedal move,F0 03 A2 00 30,,,
+1.200,FBV->HOST,pedal move,F0 03 A2 00 40,,,
+1.250,FBV->HOST,pedal move,F0 03 A2 00 50,,,
+1.300,FBV->HOST,pedal move,F0 03 A2 00 60,,,
+1.350,FBV->HOST,pedal move,F0 03 A2 00 70,,,
+1.400,FBV->HOST,pedal move,F0 03 A2 00 7F,,,

@@ -137,6 +137,55 @@ Options:
 
 Both text captures and the repository CSV format are supported.
 
+
+## `fbv_analyze.py`
+
+Structure-discovery tool for unknown captures.
+
+Unlike `fbv_decode.py`, it does **not** need to know what a command means.
+It groups frames by direction, command byte and frame length, then analyses
+each byte position statistically.
+
+Example:
+
+```bash
+python3 tools/fbv_analyze.py tools/example_unknown.csv --only-unknown
+```
+
+Typical discovery:
+
+```text
+pattern: F0 03 A1 ?? {00|01}
+
+payload[0]   low-cardinality
+payload[1]   binary/state-like
+
+heuristic hypotheses:
+  - payload[0] is a candidate selector/physical ID;
+    payload[1] is a candidate press/release or on/off state.
+```
+
+For a continuous field:
+
+```text
+payload[1] wide-range/7-bit-like  range 00..7F
+```
+
+When the CSV `action` column is filled, values are correlated with the
+experimental annotation.
+
+Options:
+
+```text
+--only-unknown
+--merge-directions
+--min-count N
+--json
+```
+
+The analyzer is completely passive.
+
+
 ## `p87lpc760_baud.py`
 
 Baud-rate helper for the P87LPC760 investigation.
@@ -151,7 +200,6 @@ Next candidates:
 
 - passive serial/RS-485 logger;
 - capture diff tool for "press one switch and compare";
-- unknown-frame grouping;
 - host emulator;
 - pedal emulator;
 - safe command tester.
