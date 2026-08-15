@@ -1,19 +1,84 @@
 # Line 6 Protocol Research
 
-Independent documentation of publicly known Line 6 control protocols, initially focused on the FBV family.
+[Version française](README_FR.md)
+
+Independent research and documentation of Line 6 control protocols, hardware interfaces and foot-controller communication, with an initial focus on the FBV family.
 
 > This project is not affiliated with or endorsed by Line 6 or Yamaha. Product names and trademarks belong to their respective owners.
 
-## Goals
+## Purpose
 
-- Gather protocol information scattered across source code, old projects and forums.
-- Separate facts from reports, inference and unresolved conflicts.
-- Keep device generations separate when their electrical/protocol behavior differs.
-- Make future experiments reproducible.
-- Prepare clean reference implementations for Linux and microcontrollers.
-- Ultimately make it possible to build both:
-  - hosts that use an original FBV pedal;
-  - small custom pedals that impersonate only the FBV functions actually required.
+Information about Line 6 control protocols is scattered across old projects, source code, forum posts, service information and hardware experiments. This repository aims to collect that information in one place while clearly separating:
+
+- directly confirmed facts;
+- facts independently confirmed by several implementations;
+- hardware-specific behavior;
+- strong inferences;
+- conflicting reports;
+- unanswered questions;
+- results reproduced on real hardware.
+
+The long-term goal is to make the protocols understandable enough to build both:
+
+- hosts that communicate with original Line 6 FBV controllers;
+- small custom controllers that emulate only the FBV functions actually required by a target device;
+- Linux and microcontroller tools for capture, decoding and experimentation.
+
+## Current research status
+
+The public implementations studied so far strongly support a common FBV message family using frames of the form:
+
+```text
+F0 <length> <command> <payload...>
+```
+
+Several important commands are independently present in multiple projects, including:
+
+```text
+0x04  LED state
+0x05  RGB LED colour on FBV3
+0x08  short / preset display
+0x10  main display
+0x20  flat / accidental indicator
+0x81  button event
+0x82  expression-pedal event
+```
+
+A typical button event is:
+
+```text
+F0 03 81 <physical_id> <state>
+```
+
+with commonly observed states:
+
+```text
+01 = pressed
+00 = released
+```
+
+### Baud rate
+
+Public working implementations use both:
+
+```text
+31,250 baud
+32,150 baud
+```
+
+Neither value is silently normalized in this project. The exact rate may depend on controller generation, hardware clocks or implementation details and should be measured on real hardware when possible.
+
+### FBV3
+
+The physical IDs for A-D, FS1-FS5, Tap, Up, Down, Function and the toe switch have been recovered from public source code and cross-referenced where possible.
+
+The current evidence also indicates that musical functions such as **Looper** are primarily interpreted by the connected Line 6 host. A physical FBV switch ID must therefore not be treated as a universal musical command.
+
+### FBV2
+
+The two-button FBV2 remains an important target because it provides direct preset previous/next control with a very small hardware design.
+
+Its exact wire protocol and electrical interface are still unresolved. Public teardown reports identify a P87LPC760-family MCU and SN74HC14 logic, but no usable raw FBV2 capture has yet been recovered. The repository therefore keeps FBV2 electrical and protocol details explicitly marked as unknown until measured.
 
 ## Evidence labels
 
@@ -21,7 +86,7 @@ Independent documentation of publicly known Line 6 control protocols, initially 
 |---|---|
 | `SC` | Source-confirmed: directly visible in public source code or project documentation |
 | `XSC` | Cross-source confirmed: independently present in at least two public implementations |
-| `INF` | Strong inference from parser/implementation behavior, not yet reproduced against real target hardware |
+| `INF` | Strong inference, not yet reproduced against real target hardware |
 | `XR` | External report not independently reproduced here |
 | `CONFLICT` | Public sources disagree or appear generation-dependent |
 | `TODO` | Unknown / needs capture or measurement |
@@ -29,80 +94,78 @@ Independent documentation of publicly known Line 6 control protocols, initially 
 
 `SC` never means universal compatibility. Device model and generation always matter.
 
-## v0.2 highlights
-
-The second research pass found several important cross-checks:
-
-- The `F0 <length> <command> ...` framing is independently implemented by `open_fbv`, `fbv2kpa` and `FBV-tools`.
-- **31,250 baud** is independently used by `open_fbv`, `fbv2kpa`, `FBV-tools` and `FBV_MIDI`.
-- `FBV3Bridge` instead uses **32,150 baud** on its FBV3 prototype, so baud is now tracked as a real conflict rather than silently normalized.
-- Command `0x04` (LED), `0x08` (short/preset display), `0x10` (main display), `0x20` (flat/accidental indicator), `0x81` (button) and `0x82` (expression) are supported by multiple independent implementations.
-- The meaning of incoming command `0x80` conflicts between projects and must not yet be treated as settled.
-- FBV3 startup/initialization is now documented separately from older FBV behavior.
-
 ## Documentation
 
-- [Hardware and electrical layer](docs/HARDWARE.md)
-- [Electrical families](docs/ELECTRICAL_FAMILIES.md)
+### Protocol
 - [Framing and baud rates](docs/FBV_PROTOCOL.md)
 - [Startup / handshake](docs/HANDSHAKE.md)
 - [Known commands and IDs](docs/COMMANDS.md)
 - [FBV3 physical IDs](docs/FBV3_IDS.md)
-- [Host-specific mappings](docs/HOST_MAPPINGS.md)
-- [Pedal-side emulation](docs/PEDAL_EMULATION.md)
-- [FBV2 minimal controller notes](docs/FBV2.md)
+- [Display and tuner](docs/DISPLAY.md)
+
+### Hardware
+- [Hardware and electrical layer](docs/HARDWARE.md)
+- [Electrical families](docs/ELECTRICAL_FAMILIES.md)
+- [FBV2 minimal-controller notes](docs/FBV2.md)
 - [FBV2 electrical analysis](docs/FBV2_ELECTRICAL_ANALYSIS.md)
 - [FBV2 measurement procedure](docs/FBV2_MEASUREMENT_PROCEDURE.md)
-- [Display and tuner](docs/DISPLAY.md)
-- [Project cross-reference](docs/CROSS_REFERENCE.md)
+
+### Devices and emulation
+- [Host-specific mappings](docs/HOST_MAPPINGS.md)
 - [Device compatibility](docs/COMPATIBILITY.md)
+- [Pedal-side emulation](docs/PEDAL_EMULATION.md)
 - [Custom minimal pedal path](docs/CUSTOM_PEDAL.md)
-- [Open questions / experiments](docs/OPEN_QUESTIONS.md)
+
+### Research
+- [Project cross-reference](docs/CROSS_REFERENCE.md)
+- [Open questions and experiments](docs/OPEN_QUESTIONS.md)
 - [Sources](sources/SOURCES.md)
+- [Changelog](CHANGELOG.md)
 
-
-## v0.4 research conclusion
-
-The strongest current route toward a custom low-cost pedal is now:
+## Repository layout
 
 ```text
-1. identify the minimum pedal-side startup
-2. send ordinary 0x81 physical switch events
-3. use host profiles for musical meaning
+.
+├── docs/       protocol notes, hardware analysis and experiments
+├── captures/   raw or annotated protocol captures
+├── tools/      decoding and analysis utilities
+├── sources/    source index and provenance notes
+├── README.md
+├── README_FR.md
+├── CONTRIBUTING.md
+├── CHANGELOG.md
+└── LICENSE
 ```
 
-The original two-button FBV2 is now a priority research target because it proves that direct preset +/- exists in the FBV ecosystem without requiring bank+A-D state tracking.
+## Research method
 
+When new hardware is available, the preferred workflow is:
 
-## v0.5 correction
+1. capture the idle / startup baseline;
+2. perform one action repeatedly;
+3. compare frames and isolate changing fields;
+4. identify direction, timing, voltage levels and baud rate;
+5. replay only harmless, well-understood commands;
+6. document model, firmware, hardware revision and confidence level;
+7. promote a finding to `LAB` only after it has been independently reproduced by this project.
 
-A naming trap was found:
+Passive capture is preferred before active fuzzing.
 
-```text
-wrbi/FBV2MIDI = FBV -> MIDI
-```
+## Contributing
 
-not:
+Contributions are welcome, especially:
 
-```text
-FBV2 model -> MIDI
-```
+- original captures from real Line 6 hardware;
+- oscilloscope or logic-analyzer measurements;
+- corrections with a primary source;
+- device-specific behavior and firmware versions;
+- hardware pinouts and PCB observations;
+- small tools for parsing or comparing captures.
 
-Its source explicitly targets the FBV Longboard. Consequently, its heartbeat and 32150-baud settings are no longer attributed to the two-button FBV2.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting protocol claims.
 
-The FBV2 electrical layer is now intentionally marked unknown pending a real capture.
+## License
 
+Original material and tools in this repository are released under the [MIT License](LICENSE), unless a file explicitly states otherwise.
 
-## v0.6 key inference
-
-The P87LPC760 manufacturer datasheet provides an elegant explanation for the recurring 31,250-baud figure:
-
-```text
-internal RC oscillator = nominal 6 MHz
-
-6,000,000 / 192 = 31,250
-```
-
-Therefore, **if** FBV2 uses its internal 6 MHz oscillator and Timer 1 with TH1=255 / SMOD1=0, 31,250 baud is generated exactly.
-
-This remains an inference until a real FBV2 waveform is measured.
+Third-party source material remains under its original copyright and license and is referenced rather than republished where appropriate.
