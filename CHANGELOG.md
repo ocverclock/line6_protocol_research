@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.7
+
+- Added the first functional protocol-analysis tool: `tools/fbv_decode.py`.
+- Decoder accepts interactive hex input, text captures and repository CSV captures.
+- Added frame-length validation using the documented `length + 2` framing rule.
+- Added `generic`, `fbv3` and `legacy` physical-control naming profiles.
+- Added decoding for buttons, expression pedals, LED state/color, displays and known startup/handshake commands.
+- Added explicit `CONFLICT` output for unresolved command `0x80`.
+- Added JSON output for later tooling.
+- Added automated decoder tests.
+- Added standard `captures/template.csv`.
+- Expanded capture documentation and metadata requirements.
+- Kept the decoder fully passive: it never opens a serial port or transmits protocol data.
+
 ## v0.6
 
 - Added manufacturer-based P87LPC760 electrical analysis.
