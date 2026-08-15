@@ -1,0 +1,7 @@
+# Examples understood by fbv_decode.py
+F0 02 90 01
+F0 02 50 00
+F0 03 81 01 01
+F0 03 81 01 00
+F0 03 05 20 02
+F0 03 82 00 7F

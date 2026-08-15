@@ -1,12 +1,121 @@
 # Tools
 
-Planned tools:
+Utilities for passive capture analysis and later controlled protocol experiments.
 
-- passive serial/RS-485 logger
-- frame decoder
-- diff tool for "press one switch and compare"
-- host emulator
-- pedal emulator
-- safe command tester
+## `fbv_decode.py`
 
-Keep experimental destructive/brute-force functionality disabled by default.
+Passive decoder for already-captured Line 6 FBV hexadecimal traffic.
+
+It **never opens a serial port and never transmits anything**.
+
+### Interactive use
+
+```bash
+python3 tools/fbv_decode.py --profile fbv3
+```
+
+Then paste a frame:
+
+```text
+fbv> F0 03 81 01 01
+F0 03 81 01 01
+  -> BUTTON [XSC]: Function: PRESSED / ON
+```
+
+Quit with:
+
+```text
+q
+```
+
+### Pipe a frame
+
+```bash
+echo "F0 03 81 61 01" | python3 tools/fbv_decode.py --profile fbv3
+```
+
+### Decode a text capture
+
+```bash
+python3 tools/fbv_decode.py capture.txt --profile legacy
+```
+
+A line may include timestamp/direction text before the first `F0`:
+
+```text
+12:01:03.442 RX: F0 03 81 20 01
+```
+
+### Decode the repository CSV capture format
+
+```bash
+python3 tools/fbv_decode.py captures/my-test.csv --profile fbv3
+```
+
+The CSV must contain at least a column named:
+
+```text
+hex
+```
+
+The standard repository template also contains:
+
+```text
+timestamp,direction,action,hex,command,id,value,notes
+```
+
+### JSON output
+
+Useful for future scripts:
+
+```bash
+python3 tools/fbv_decode.py capture.txt --profile fbv3 --json
+```
+
+### Profiles
+
+```text
+generic
+fbv3
+legacy
+```
+
+The profile only changes human-readable physical-control names.
+
+This matters because a single hardware ID can have different labels or musical meaning on different Line 6 generations.
+
+### Run tests
+
+From the repository root:
+
+```bash
+python3 -m unittest tools/test_fbv_decode.py
+```
+
+or:
+
+```bash
+cd tools
+python3 -m unittest test_fbv_decode.py
+```
+
+## `p87lpc760_baud.py`
+
+Baud-rate helper for the P87LPC760 investigation.
+
+```bash
+python3 tools/p87lpc760_baud.py
+```
+
+## Planned tools
+
+Next candidates:
+
+- passive serial/RS-485 logger;
+- capture diff tool for "press one switch and compare";
+- unknown-frame grouping;
+- host emulator;
+- pedal emulator;
+- safe command tester.
+
+Experimental active/brute-force functionality must remain disabled by default.
