@@ -99,6 +99,44 @@ cd tools
 python3 -m unittest test_fbv_decode.py
 ```
 
+
+## `fbv_diff.py`
+
+Compare a baseline capture with an action capture. The tool removes unchanged
+frame patterns from the main view and highlights frames that are new, missing
+or whose occurrence count changed.
+
+Example:
+
+```bash
+python3 tools/fbv_diff.py \
+  tools/example_idle.txt \
+  tools/example_function_press.txt \
+  --profile fbv3
+```
+
+Typical result:
+
+```text
+== NEW IN ACTION ==
+F0 03 81 01 01   baseline=0 action=1 delta=+1
+  -> BUTTON [XSC]: Function: PRESSED / ON
+```
+
+If a new frame is very close to a baseline frame with the same command and
+length, the tool also reports which bytes changed. This is useful for spotting
+button IDs and press/release values.
+
+Options:
+
+```text
+--profile generic|fbv3|legacy
+--show-common
+--json
+```
+
+Both text captures and the repository CSV format are supported.
+
 ## `p87lpc760_baud.py`
 
 Baud-rate helper for the P87LPC760 investigation.

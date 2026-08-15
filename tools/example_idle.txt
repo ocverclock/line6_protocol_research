@@ -1,0 +1,5 @@
+# Artificial example baseline
+F0 02 01 00
+F0 02 01 00
+F0 02 90 00
+F0 02 30 08

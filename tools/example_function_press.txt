@@ -1,0 +1,6 @@
+# Artificial example action capture
+F0 02 01 00
+F0 02 01 00
+F0 02 90 00
+F0 02 30 08
+F0 03 81 01 01
