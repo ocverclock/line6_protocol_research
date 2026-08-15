@@ -10,6 +10,10 @@
 - Added explicit `CONFLICT` output for unresolved command `0x80`.
 - Added JSON output for later tooling.
 - Added automated decoder tests.
+- Added `tools/fbv_diff.py` to compare baseline and action captures.
+- Added frequency-delta detection for new, missing, increased and decreased frame patterns.
+- Added closest-frame byte-change hints to expose likely IDs/state bytes.
+- Added automated diff-tool tests and artificial example captures.
 - Added standard `captures/template.csv`.
 - Expanded capture documentation and metadata requirements.
 - Kept the decoder fully passive: it never opens a serial port or transmits protocol data.
