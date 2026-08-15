@@ -17,6 +17,12 @@
 - Added standard `captures/template.csv`.
 - Expanded capture documentation and metadata requirements.
 - Kept the decoder fully passive: it never opens a serial port or transmits protocol data.
+- Added `tools/fbv_analyze.py` for command-agnostic structure discovery in unknown captures.
+- Added automatic fixed/binary/selector/wide-range/counter-like byte classification.
+- Added heuristic detection of candidate physical-ID + press/release field pairs.
+- Added CSV action/value correlation to connect experimental annotations to changing bytes.
+- Added direction-aware grouping and an `--only-unknown` research filter.
+- Added automated analyzer tests and an artificial unknown-protocol example capture.
 
 ## v0.6
 
