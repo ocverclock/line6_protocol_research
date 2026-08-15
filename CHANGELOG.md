@@ -23,6 +23,14 @@
 - Added CSV action/value correlation to connect experimental annotations to changing bytes.
 - Added direction-aware grouping and an `--only-unknown` research filter.
 - Added automated analyzer tests and an artificial unknown-protocol example capture.
+- Added `tools/fbv_logger.py`, the first live receive-only serial acquisition tool.
+- Added simultaneous multi-channel capture for full-duplex sniffing with separate receive taps.
+- Added raw `.bin` preservation plus standard timestamped `capture.csv` output.
+- Added optional live decoding with existing FBV profiles.
+- Added automatic capture duration and serial-port discovery.
+- Added incremental frame reassembly/resynchronization tests.
+- Added `docs/LIVE_CAPTURE.md` with Linux/Raspberry Pi setup, timestamp limitations and RS-485 hardware safety guidance.
+- Added `tools/requirements.txt` (`pyserial`).
 
 ## v0.6
 
