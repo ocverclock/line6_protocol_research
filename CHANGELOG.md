@@ -31,6 +31,12 @@
 - Added incremental frame reassembly/resynchronization tests.
 - Added `docs/LIVE_CAPTURE.md` with Linux/Raspberry Pi setup, timestamp limitations and RS-485 hardware safety guidance.
 - Added `tools/requirements.txt` (`pyserial`).
+- Added live operator action markers to `fbv_logger.py` with optional shorthand aliases.
+- Added `markers.csv` alongside live captures.
+- Added `tools/fbv_annotate.py` to associate action markers with nearest or time-windowed frames.
+- Added configurable marker timing offset to compensate experimentally for human typing delay.
+- Added `docs/ANNOTATION.md` with the complete capture -> mark -> annotate -> analyze workflow.
+- Added automated annotation and marker-alias tests.
 
 ## v0.6
 
